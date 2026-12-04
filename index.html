@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вышибалы на офисных креслах — проектор</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪑</text></svg>">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/host.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="tags"></div>
+
+<div id="brand" class="brand"><span class="b1">ВЫШИБАЛЫ</span><span class="b2">на офисных креслах</span></div>
+
+<!-- ЛОББИ -->
+<section id="lobby" class="screen on">
+  <div class="card join">
+    <div class="kicker">Королевская битва на гироскопах</div>
+    <h1>ВЫШИБАЛЫ<br><span>на офисных креслах</span></h1>
+    <div class="qrwrap"><canvas id="qr" width="330" height="330"></canvas></div>
+    <div class="scan">Сканируй камерой телефона</div>
+    <div class="code-row"><span class="lbl">или открой</span> <b id="shortUrl">…</b></div>
+    <div class="code-row"><span class="lbl">код комнаты</span> <b id="roomCode" class="code">····</b></div>
+    <div id="net" class="net wait"><i></i><span>Подключаюсь к сети…</span></div>
+  </div>
+
+  <div class="card roster">
+    <div class="roster-head"><h2>Игроки <b id="pCount">0</b><small>/20</small></h2></div>
+    <div id="pList" class="plist"><div class="empty">Пока никого. Сканируй QR — и твоё кресло появится на крыше!</div></div>
+    <div class="btns">
+      <button id="btnStart" class="btn primary" disabled>▶ СТАРТ <kbd>Пробел</kbd></button>
+      <button id="btnBots" class="btn">🤖 Добавить ботов <kbd>B</kbd></button>
+      <button id="btnNoBots" class="btn ghost">Убрать ботов</button>
+    </div>
+  </div>
+
+  <div class="rules">
+    <div><em>📱</em><b>Наклоняй телефон</b><span>кресло едет туда, куда наклон</span></div>
+    <div><em>💥</em><b>Жми «ТАРАН»</b><span>рывок раз в 2 секунды</span></div>
+    <div><em>🧱</em><b>Край обваливается</b><span>каждые 10 секунд</span></div>
+    <div><em>🏆</em><b>Последний на крыше</b><span>забирает победу</span></div>
+  </div>
+</section>
+
+<!-- HUD -->
+<section id="hud" class="screen">
+  <div class="topbar">
+    <div class="pill alive"><span>Осталось</span><b id="aliveN">0</b><small id="aliveOf">из 0</small></div>
+    <div id="crumble" class="pill crumble"><span>Обвал края через</span><b id="crumbleT">10</b><small>с</small></div>
+  </div>
+  <div id="feed" class="feed"></div>
+  <div id="banner" class="banner"></div>
+  <div class="miniqr"><canvas id="qr2" width="120" height="120"></canvas><span>Опоздал? Сканируй —<br>войдёшь в следующий раунд<br><b id="roomCode2"></b></span></div>
+</section>
+
+<div id="count" class="count"></div>
+
+<!-- ФИНАЛ -->
+<section id="over" class="screen">
+  <div class="card win">
+    <div class="kicker">Последний на крыше</div>
+    <div id="winName" class="win-name">—</div>
+    <div id="winRole" class="win-role"></div>
+    <table class="stats"><thead><tr><th>#</th><th>Игрок</th><th>Вытолкнул</th><th>Кто столкнул</th></tr></thead><tbody id="statsBody"></tbody></table>
+    <div class="btns">
+      <button id="btnAgain" class="btn primary">🔁 ЕЩЁ РАУНД <kbd>Пробел</kbd></button>
+      <button id="btnLobby" class="btn">В лобби <kbd>L</kbd></button>
+    </div>
+  </div>
+</section>
+
+<div class="corner">
+  <button id="btnSound" class="ibtn" title="Звук (M)">🔊</button>
+  <button id="btnFs" class="ibtn" title="Во весь экран (F)">⛶</button>
+</div>
+<div id="unlock" class="unlock">Кликни, чтобы включить звук</div>
+
+<script type="module" src="js/host.js"></script>
+</body>
+</html>

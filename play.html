@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07061a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Вышибалы — пульт</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪑</text></svg>">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/play.css">
+<script src="vendor/peerjs.min.js"></script>
+</head>
+<body>
+<!-- ВХОД -->
+<section id="join" class="scr on">
+  <div class="logo"><span class="b1">ВЫШИБАЛЫ</span><span class="b2">на офисных креслах</span></div>
+  <div class="field" id="roomField"><label>Код комнаты</label><input id="roomIn" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="ABCD"></div>
+  <div class="room-ok" id="roomOk">Комната <b id="roomLbl"></b></div>
+  <div class="field"><label>Твоё имя</label><input id="nameIn" maxlength="16" autocomplete="nickname" placeholder="Например, Вася из бухгалтерии"></div>
+  <div class="field"><label>Управление</label>
+    <div class="seg" id="modeSeg">
+      <button data-m="tilt" class="on"><em>🎯</em>Наклон<small>как шарик в лабиринте</small></button>
+      <button data-m="wheel"><em>🚗</em>Руль<small>телефон боком, крути</small></button>
+      <button data-m="touch"><em>🕹️</em>Пальцем<small>если нет гироскопа</small></button>
+    </div>
+  </div>
+  <button id="goBtn" class="go">ПОЕХАЛИ!</button>
+  <div class="fine">Телефон спросит доступ к датчику движения — разреши.</div>
+</section>
+
+<!-- ИГРА -->
+<section id="play" class="scr">
+  <header class="me">
+    <div class="ava" id="ava">🪑</div>
+    <div class="who"><b id="meName">—</b><small id="meRole">подключаюсь…</small></div>
+    <div class="conn" id="conn"><i></i></div>
+  </header>
+  <div class="status" id="status">Подключаюсь к проектору…</div>
+  <div class="buffs" id="buffs"></div>
+  <div class="stick" id="stick">
+    <div class="ring"><div class="dot" id="dot"></div></div>
+    <div class="stick-hint" id="stickHint">Наклоняй телефон</div>
+  </div>
+  <button class="recal" id="recal">⟳ Выровнять</button>
+  <button class="dash" id="dash"><span class="dash-in"><b>ТАРАН</b><small id="dashSub">РЫВОК!</small></span></button>
+</section>
+
+<!-- ОВЕРЛЕИ -->
+<div class="ovl out" id="ovOut"><div><div class="big">💀</div><h2>ТЫ ВЫЛЕТЕЛ!</h2><p id="outBy"></p><p class="place" id="outPlace"></p><p class="wait">Смотри на экран и жди следующий раунд</p></div></div>
+<div class="ovl win" id="ovWin"><div><div class="big">🏆</div><h2>ПОБЕДА!</h2><p>Ты последний на крыше!</p><p class="place" id="winKills"></p></div></div>
+<div class="ovl lost" id="ovLost"><div><div class="big spin">📡</div><h2 id="lostTitle">Нет связи</h2><p id="lostText">Переподключаюсь…</p></div></div>
+
+<script type="module" src="js/controller.js"></script>
+</body>
+</html>

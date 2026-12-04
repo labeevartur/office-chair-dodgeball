@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const host = await browser.newPage({ viewport: { width: 800, height: 450 } });
+host.on('console', m => console.log('H', m.type(), m.text()));
+await host.goto('http://127.0.0.1:8817/index.html?room=ZZK9');
+await host.waitForFunction(() => document.querySelector('#net').classList.contains('ok'), null, { timeout: 20000 });
+const ctx = await browser.newContext();
+const ph = await ctx.newPage();
+ph.on('console', m => console.log('P', m.type(), m.text()));
+await ph.goto('http://127.0.0.1:8817/play.html?room=ZZK9');
+await ph.click('#goBtn');
+await sleep(12000);
+console.log(await ph.evaluate(() => ({ c: __ctl.connected, lost: document.querySelector('#lostText').textContent })));
+console.log(await host.evaluate(() => __game.players.size));
+await browser.close();
