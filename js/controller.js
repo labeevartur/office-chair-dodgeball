@@ -88,7 +88,7 @@ function moveTouch(e) {
 }
 
 // ---------- сеть ----------
-let peer = null, conn = null, connected = false, joined = false, retryT = 0;
+let peer = null, conn = null, connected = false, joined = false, retryT = 0, fails = 0;
 let me = { name: '', color: '#00e5ff' }, phase = 'lobby', myState = 'waiting';
 function setConn(st) { $('#conn').className = 'conn ' + st; }
 function showLost(on, title, text) {
@@ -113,9 +113,14 @@ function openConn() {
   if (conn) { try { conn.close(); } catch (_) {} }
   setConn(''); 
   const c = conn = peer.connect(PEER_PREFIX + room, { serialization: 'json', reliable: false });
-  const to = setTimeout(() => { if (!c.open) { try { c.close(); } catch (_) {} if (conn === c) scheduleRetry(500); } }, 8000);
+  const to = setTimeout(() => {
+    if (c.open) return;
+    fails++;
+    if (fails >= 2) showLost(true, 'Не получается соединиться', 'Проверь, что проектор открыт. Помогает: одна Wi-Fi сеть с ноутбуком, выключенный VPN или мобильный интернет вместо офисного Wi-Fi. Пробую снова…');
+    try { c.close(); } catch (_) {} if (conn === c) scheduleRetry(500);
+  }, 8000);
   c.on('open', () => {
-    clearTimeout(to); connected = true; setConn('ok'); showLost(false);
+    clearTimeout(to); connected = true; fails = 0; setConn('ok'); showLost(false);
     c.send({ t: 'hello', cid, name: me.name, mode: mode === 'wheel' ? 'wheel' : 'tilt' });
   });
   c.on('data', onMsg);

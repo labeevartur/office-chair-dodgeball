@@ -48,7 +48,7 @@ for (let i = 0; i < 3; i++) {
   phones.push(ph);
 }
 await host.waitForFunction(n => __game.players.size >= n, 3, { timeout: 30000 });
-console.log('E2E: 3 phones joined via PeerJS/WebRTC');
+console.log('E2E: 3 phones joined (' + (MOCK ? 'mock transport' : 'real PeerJS/WebRTC') + ')');
 
 // наклон вправо: проверяем, что кресло поехало
 const x0 = await host.evaluate(() => [...__game.players.values()].find(p => p.name === 'Артур').x);

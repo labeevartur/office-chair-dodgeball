@@ -1,0 +1,22 @@
+// Реальный PeerJS: проектор регистрирует комнату на брокере, пульт достукивается до него.
+import { chromium } from 'playwright-core';
+const BASE = process.env.BASE || 'https://labeevartur.github.io/office-chair-dodgeball/';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const host = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const errs = []; host.on('pageerror', e => errs.push(e.message));
+await host.goto(BASE + '?lq');
+await host.waitForFunction(() => document.querySelector('#net').classList.contains('ok'), null, { timeout: 25000 });
+const room = await host.evaluate(() => document.querySelector('#roomCode').textContent);
+const qrUrl = await host.evaluate(() => document.querySelector('#shortUrl').textContent);
+console.log('host registered on PeerJS broker, room', room, 'url', qrUrl);
+const ph = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
+const pl = []; ph.on('console', m => pl.push(m.text()));
+await ph.goto(BASE + 'play.html?room=' + room);
+await ph.fill('#nameIn', 'Сигнал');
+await ph.click('#goBtn');
+await sleep(9000);
+const st = await ph.evaluate(() => ({ connected: __ctl.connected, lost: document.querySelector('#lostTitle').textContent + ' / ' + document.querySelector('#lostText').textContent }));
+console.log('phone state:', JSON.stringify(st));
+console.log('host players:', await host.evaluate(() => __game.players.size), 'errors:', errs.join('; ') || 'none');
+await browser.close();
