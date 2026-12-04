@@ -68,6 +68,62 @@ function readTilt() {
   }
 }
 
+
+// ---------- мультяшное лицо персонажа (SVG) ----------
+let face = { skin: '#ffd2b0', color: '#4fb4ff', acc: '' }, expr = 'happy', exprUntil = 0;
+function faceSVG(kind, id) {
+  const I = '#1b1340', s = face.skin, c = face.color;
+  const hair = {
+    tie: `<path d="M18 40 Q50 2 82 40 Q70 22 50 22 Q30 22 18 40Z" fill="#6b4426" stroke="${I}" stroke-width="3"/>`,
+    glasses: `<path d="M16 44 Q50 0 84 44 Q72 20 50 20 Q28 20 16 44Z" fill="#3a2414" stroke="${I}" stroke-width="3"/>`,
+    bun: `<circle cx="50" cy="10" r="11" fill="#c0652a" stroke="${I}" stroke-width="3"/><path d="M14 46 Q50 -4 86 46 Q70 18 50 18 Q30 18 14 46Z" fill="#c0652a" stroke="${I}" stroke-width="3"/>`,
+    visor: `<path d="M14 36 L86 36 L92 44 L8 44Z" fill="#2fd27a" stroke="${I}" stroke-width="3"/>`,
+    cap: `<path d="M16 40 Q50 0 84 40Z" fill="${c}" stroke="${I}" stroke-width="3"/><path d="M60 38 L96 42 L84 46 L58 44Z" fill="${c}" stroke="${I}" stroke-width="3"/>`,
+    beard: `<path d="M20 60 Q50 104 80 60 Q66 76 50 76 Q34 76 20 60Z" fill="#6b3a1a" stroke="${I}" stroke-width="3"/><path d="M16 42 Q50 2 84 42 Q70 20 50 20 Q30 20 16 42Z" fill="#6b3a1a" stroke="${I}" stroke-width="3"/>`,
+    beret: `<ellipse cx="46" cy="18" rx="34" ry="12" fill="#e0164f" stroke="${I}" stroke-width="3"/>`,
+    headset: `<path d="M12 52 Q12 6 50 6 Q88 6 88 52" fill="none" stroke="${I}" stroke-width="6"/><rect x="4" y="44" width="14" height="20" rx="6" fill="#4f7cff" stroke="${I}" stroke-width="3"/><rect x="82" y="44" width="14" height="20" rx="6" fill="#4f7cff" stroke="${I}" stroke-width="3"/>`,
+    crown: `<path d="M26 22 L32 4 L42 16 L50 0 L58 16 L68 4 L74 22Z" fill="#ffd23f" stroke="${I}" stroke-width="3"/>`,
+  }[face.acc] || '';
+  const brows = kind === 'angry' ? 'M28 32 L44 40 M72 32 L56 40' : kind === 'scared' ? 'M28 38 L44 30 M72 38 L56 30' : 'M28 34 Q36 29 44 33 M56 33 Q64 29 72 34';
+  const mouth = kind === 'angry' ? `<rect x="36" y="66" width="28" height="11" rx="3" fill="#4a1020" stroke="${I}" stroke-width="2"/><path d="M36 71 H64 M43 66 V77 M50 66 V77 M57 66 V77" stroke="#fff" stroke-width="2"/>`
+    : kind === 'scared' ? `<ellipse cx="50" cy="72" rx="7" ry="9" fill="#4a1020"/><path d="M80 34 q4 8 0 10 q-4 -2 0 -10Z" fill="#5ab8ff"/>`
+    : kind === 'dizzy' ? `<path d="M36 70 l4 -4 l4 4 l4 -4 l4 4 l4 -4 l4 4" fill="none" stroke="#4a1020" stroke-width="3" stroke-linecap="round"/>`
+    : kind === 'scream' ? `<ellipse cx="50" cy="72" rx="12" ry="15" fill="#4a1020"/><ellipse cx="50" cy="80" rx="7" ry="5" fill="#ff6f8f"/>`
+    : `<path d="M34 64 Q50 86 66 64Z" fill="#4a1020"/><ellipse cx="50" cy="73" rx="7" ry="4" fill="#ff6f8f"/>`;
+  const glasses = face.acc === 'glasses' ? `<circle cx="37" cy="47" r="12" fill="none" stroke="${I}" stroke-width="3"/><circle cx="63" cy="47" r="12" fill="none" stroke="${I}" stroke-width="3"/>` : '';
+  const tie = face.acc === 'tie' ? `<path d="M50 92 l-5 6 l5 14 l5 -14Z" fill="#ff2a4f" stroke="${I}" stroke-width="2"/>` : '';
+  return `<svg viewBox="-4 -6 108 118"><circle cx="50" cy="52" r="42" fill="${s}" stroke="${I}" stroke-width="4"/>
+    <ellipse cx="24" cy="62" rx="7" ry="4" fill="#ffb3c4"/><ellipse cx="76" cy="62" rx="7" ry="4" fill="#ffb3c4"/>
+    ${hair}
+    <circle cx="37" cy="47" r="10" fill="#fff" stroke="${I}" stroke-width="3"/><circle cx="63" cy="47" r="10" fill="#fff" stroke="${I}" stroke-width="3"/>
+    <circle class="pl" cx="37" cy="47" r="4.6" fill="${I}"/><circle class="pr" cx="63" cy="47" r="4.6" fill="${I}"/>
+    ${glasses}<path d="${brows}" stroke="#3a2314" stroke-width="3.5" fill="none" stroke-linecap="round"/>${mouth}${tie}</svg>`;
+}
+function setExpr(k, ms = 0) { if (ms) exprUntil = performance.now() + ms; if (k !== expr) { expr = k; drawFaces(); } }
+function drawFaces() {
+  $('#ava').innerHTML = faceSVG(expr); $('#dot').innerHTML = faceSVG(expr);
+  $('#outFace').innerHTML = faceSVG('dizzy'); $('#winFace').innerHTML = faceSVG('happy');
+}
+function movePupils(x, y) {
+  const dx = Math.max(-1, Math.min(1, x)) * 4.2, dy = -Math.max(-1, Math.min(1, y)) * 4.2;
+  document.querySelectorAll('.pl,.pr').forEach(el => { el.setAttribute('transform', `translate(${dx.toFixed(1)},${dy.toFixed(1)})`); });
+}
+drawFaces();
+
+function sparkle() {
+  const w = $('#dashwrap'); const cols = ['#ffd23f', '#ffffff', '#3fe0c0', '#ff3d7f', '#4fb4ff'];
+  for (let i = 0; i < 14; i++) {
+    const e = document.createElement('i'); e.className = 'spark';
+    const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 90;
+    e.style.setProperty('--dx', (Math.cos(a) * d).toFixed(0) + 'px'); e.style.setProperty('--dy', (Math.sin(a) * d).toFixed(0) + 'px');
+    e.style.setProperty('--sc', cols[i % cols.length]);
+    w.appendChild(e); setTimeout(() => e.remove(), 750);
+  }
+  const words = ['ВЖУХ!', 'БДЫЩ!', 'ТАРАН!', 'ХРЯСЬ!', 'БАМ!'];
+  const t = document.createElement('div'); t.className = 'wham'; t.textContent = words[(Math.random() * words.length) | 0];
+  w.appendChild(t); setTimeout(() => t.remove(), 750);
+}
+
 // ---------- палец ----------
 const stick = $('#stick');
 let touchId = null, touchC = null;
@@ -133,11 +189,13 @@ let readyAt = 0, buffs = { mass: 0, turbo: 0 }, aliveTxt = '';
 function onMsg(m) {
   if (!m || !m.t) return;
   if (m.vib) vib(m.vib);
+  if (m.t === 'vib' && m.ms && m.ms.length > 1) setExpr('dizzy', 1000);
   switch (m.t) {
     case 'welcome':
       joined = true; me.name = m.name; me.color = m.color;
       document.documentElement.style.setProperty('--c', m.color);
-      $('#ava').textContent = m.char.emoji; $('#meName').textContent = m.name; $('#meRole').textContent = m.char.name;
+      face = { skin: m.skin || '#ffd2b0', color: m.color, acc: (m.char && m.char.acc) || '' }; drawFaces();
+      $('#meName').textContent = m.name; $('#meRole').textContent = m.char.emoji + ' ' + m.char.name;
       break;
     case 'full': showLost(true, 'Мест нет', 'В комнате уже 20 игроков. Подожди следующую игру.'); break;
     case 'st': phase = m.ph; myState = m.st; buffs.mass = m.mass; buffs.turbo = m.turbo; aliveTxt = m.alive;
@@ -187,6 +245,7 @@ function doDash(e) {
   if (now < readyAt) { vib(15); return; }
   readyAt = now + DASH_COOLDOWN;
   send({ t: 'dash' }); vib(50);
+  sparkle(); setExpr('angry', 600);
 }
 dashBtn.addEventListener('pointerdown', doDash);
 dashBtn.addEventListener('contextmenu', e => e.preventDefault());
@@ -232,7 +291,9 @@ setInterval(() => {
   // индикатор
   const dot = $('#dot');
   const vx = mode === 'wheel' ? inp.s : inp.x, vy = mode === 'wheel' ? 0 : inp.y;
-  dot.style.transform = `translate(${vx * 115}%, ${-vy * 115}%)`;
+  dot.style.transform = `translate(${vx * 85}%, ${-vy * 85}%) rotate(${vx * 18}deg)`;
+  movePupils(vx, vy);
+  if (performance.now() > exprUntil) setExpr(myState === 'falling' || myState === 'out' ? 'scream' : (Math.hypot(vx, vy) > 0.85 ? 'scared' : 'happy'));
   if (!connected) return;
   const key = `${inp.x.toFixed(2)},${inp.y.toFixed(2)},${inp.s.toFixed(2)}`;
   const now = performance.now();

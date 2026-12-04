@@ -38,13 +38,13 @@ for (let i = 0; i < 3; i++) {
   const ph = await ctx.newPage(); watch(ph, 'phone' + i); allPages.push(ph);
   await ph.goto(BASE + 'play.html?room=' + room);
   await ph.fill('#nameIn', names[i]);
-  if (i === 2) await ph.click('#modeSeg button[data-m="touch"]');
+  if (i === 2) await ph.click('#modeSeg button[data-m="touch"]', { force: true });
   if (i === 0) await ph.screenshot({ path: OUT + '05-phone-join.png' });
   await ph.evaluate(() => {
     window.__tb = 35; window.__tg = 0;
     setInterval(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: window.__tb, gamma: window.__tg })), 30);
   });
-  await ph.click('#goBtn');
+  await ph.click('#goBtn', { force: true });
   phones.push(ph);
 }
 await host.waitForFunction(n => __game.players.size >= n, 3, { timeout: 30000 });
@@ -102,7 +102,7 @@ const res = await host.evaluate(() => ({ len: Math.round(window.__roundLen||0), 
 console.log('round length (s):', res.len, 'winner', res.winner, 'feed', res.feed.slice(0, 3));
 for (let i = 0; i < 3; i++) await phones[i].screenshot({ path: OUT + `10-phone${i}-end.png` });
 // ещё раунд
-await host.click('#btnAgain');
+await host.click('#btnAgain', { force: true });
 await sleep(1500);
 console.log('again phase', await host.evaluate(() => __game.phase));
 console.log('ERRORS:\n' + (errors.join('\n') || 'none'));

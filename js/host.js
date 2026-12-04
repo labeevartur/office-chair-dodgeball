@@ -2,7 +2,7 @@
 import { Game, CRUMBLE_EVERY } from './game.js';
 import { Renderer } from './render.js';
 import { Sfx } from './audio.js';
-import { PEER_PREFIX, PEER_OPTS, BOT_NAMES, makeRoomCode, cleanRoom } from './shared.js';
+import { PEER_PREFIX, PEER_OPTS, BOT_NAMES, SKINS, makeRoomCode, cleanRoom } from './shared.js';
 
 const $ = s => document.querySelector(s);
 const qs = new URLSearchParams(location.search);
@@ -10,22 +10,25 @@ const sfx = new Sfx();
 const R = new Renderer($('#gl'));
 const conns = new Map();   // playerId -> conn
 let botSeq = 0;
-let gameReady = false, roundStartAt = 0;
+let gameReady = false, roundStartAt = 0, slowMo = 0;
 
 // ---------- события игры ----------
 const game = new Game((type, e) => {
   switch (type) {
     case 'arena': if (gameReady) R.buildArena(game); break;
-    case 'spawn': R.onSpawn(e.p); break;
+    case 'spawn': R.onSpawn(e.p); if (game.phase === 'lobby' && gameReady) sfx.spawn(); break;
     case 'removed': R.removePlayer(e.p.id); break;
     case 'roster': rosterDirty = true; break;
-    case 'hit': R.hit(e); sfx.hit(e.strength);
+    case 'hit': R.hit(e); sfx.hit(e.strength, e.ram);
       if (e.strength > 4) { send(e.a.id, { t: 'vib', ms: e.ram ? [60, 30, 60] : [35] }); send(e.b.id, { t: 'vib', ms: [90, 40, 90] }); }
       break;
     case 'dash': R.dashFx(e.p); sfx.dash(); break;
     case 'foam': R.foamAt(e.p); break;
     case 'fall': R.onFall(e.p); sfx.fall();
       if (game.phase === 'play') {
+        const aliveLeft = [...game.players.values()].filter(q => q.alive).length;
+        if (aliveLeft <= 1 && game.startCount >= 2) { R.focusOn(e.p, 2.2, true); slowMo = 1.8; banner('💥 ФИНАЛЬНЫЙ ТАРАН!', '#ff3d7f'); }
+        else R.focusOn(e.p, 0.9);
         send(e.p.id, { t: 'out', by: e.by ? e.by.name : null, place: e.p.place, vib: [300, 80, 300] });
         if (e.by) send(e.by.id, { t: 'kill', name: e.p.name, vib: [40, 40, 40, 40, 120] });
         renderFeed();
@@ -123,7 +126,7 @@ function handleConn(c) {
       }
       p.mode = msg.mode === 'wheel' ? 'wheel' : 'tilt';
       p.connected = true; p.lostAt = 0;
-      c.send({ t: 'welcome', name: p.name, color: p.color, char: { name: p.char.name, emoji: p.char.emoji }, room });
+      c.send({ t: 'welcome', name: p.name, color: p.color, skin: SKINS[p.idx % SKINS.length], char: { id: p.char.id, acc: p.char.acc, name: p.char.name, emoji: p.char.emoji }, room });
       sendStatus(p);
     } else if (!pid) return;
     else if (msg.t === 'in') game.setInput(pid, msg);
@@ -183,9 +186,9 @@ function renderRoster() {
   $('#btnStart').firstChild.textContent = list.length === 1 ? '▶ СТАРТ (соло) ' : '▶ СТАРТ ';
 }
 function renderFeed() {
-  $('#feed').innerHTML = game.feed.map(f => {
+  $('#feed').innerHTML = game.feed.map((f, i) => {
     const html = esc(f.txt);
-    return `<div style="--c:${f.by || f.victim}">${f.by ? '💥 ' : '🤦 '}${html}</div>`;
+    return `<div class="${i === 0 ? 'new' : ''}" style="--c:${f.by || f.victim}">${f.by ? '💥 ' : '🤦 '}${html}</div>`;
   }).join('');
 }
 let bannerTimer = 0;
@@ -195,7 +198,7 @@ function banner(text, color) {
   clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.remove('on'), 2200);
 }
 function showCount(t, go) {
-  const c = $('#count'); c.textContent = t; c.className = 'count' + (go ? ' go' : '');
+  const c = $('#count'); c.textContent = t; c.className = 'count' + (go ? ' go' : ' n' + t);
   void c.offsetWidth; c.classList.add('anim');
 }
 function onPhase(ph) {
@@ -210,8 +213,21 @@ function onPhase(ph) {
 function showWinner(w) {
   const wn = $('#winName');
   if (w) { wn.textContent = '🏆 ' + w.name; wn.style.setProperty('--c', w.color); $('#winRole').textContent = `${w.char.emoji} ${w.char.name} · вытолкнул(а): ${w.kills} · побед: ${w.wins}`; }
-  else { wn.textContent = 'Никто не выжил'; wn.style.setProperty('--c', '#ff2e4f'); $('#winRole').textContent = 'Крыша победила всех'; }
+  else { wn.textContent = 'Никто не выжил'; wn.style.setProperty('--c', '#ff3d7f'); $('#winRole').textContent = 'Крыша победила всех'; }
   const rows = [...game.players.values()].filter(p => p.place).sort((a, b) => a.place - b.place).slice(0, 10);
+  // смешные титулы
+  const all = [...game.players.values()].filter(p => p.place);
+  const titles = [];
+  if (w) titles.push(['🏅', 'Сотрудник месяца', w]);
+  const killer = all.slice().sort((a, b) => b.kills - a.kills)[0];
+  if (killer && killer.kills > 0) titles.push(['💥', 'Главный таранщик', killer]);
+  const second = all.find(p => p.place === 2);
+  if (second) titles.push(['🥈', 'Выжил после планёрки', second]);
+  const first = all.slice().sort((a, b) => b.place - a.place)[0];
+  if (first && first !== w && all.length > 2) titles.push(['🍜', 'Первым ушёл на обед', first]);
+  const selfie = all.find(p => p.place > 1 && !p.killedBy && p !== first);
+  if (selfie) titles.push(['🤦', 'Сам себе KPI', selfie]);
+  $('#titles').innerHTML = titles.slice(0, 4).map(([e, t, p], i) => `<div class="title" style="--c:${p.color};--i:${i}"><em>${e}</em><b>${t}</b><span>${esc(p.name)}</span></div>`).join('');
   $('#statsBody').innerHTML = rows.map(p => `<tr class="${p.place === 1 ? 'first' : ''}"><td>${p.place}</td><td><span class="dot" style="--c:${p.color}"></span>${esc(p.name)}</td><td class="k">${p.kills}</td><td class="by">${p.place === 1 ? '—' : esc(p.killedBy || 'сам(а)')}</td></tr>`).join('');
   R.celebrate(w);
 }
@@ -253,12 +269,14 @@ function updHud() {
     $('#aliveOf').textContent = 'из ' + all.length;
     const cr = $('#crumble');
     const t = game.phase === 'countdown' ? CRUMBLE_EVERY : game.timeToCrumble();
-    if (t == null) { cr.className = 'pill crumble done'; cr.querySelector('span').textContent = 'Последний островок!'; $('#crumbleT').textContent = 'БОНУСЫ'; cr.querySelector('small').textContent = ''; }
+    if (t == null) { cr.classList.add('done'); cr.classList.remove('warn'); cr.querySelector('span').textContent = 'Последний островок!'; $('#crumbleT').textContent = 'БОНУСЫ'; cr.querySelector('small').textContent = ''; }
     else {
       const warn = game.currentRing() && game.currentRing().state === 'warn';
-      cr.className = 'pill crumble' + (warn ? ' warn' : '');
+      cr.classList.toggle('warn', !!warn); cr.classList.remove('done');
       cr.querySelector('span').textContent = warn ? '⚠ Край рушится!' : 'Обвал края через';
-      $('#crumbleT').textContent = Math.ceil(t); cr.querySelector('small').textContent = 'с';
+      const n = String(Math.ceil(t));
+      if ($('#crumbleT').textContent !== n) { $('#crumbleT').textContent = n; cr.classList.remove('tick'); void cr.offsetWidth; cr.classList.add('tick'); }
+      cr.querySelector('small').textContent = 'с';
     }
   }
 }
@@ -268,11 +286,15 @@ let last = performance.now(), hudT = 0, acc = 0;
 const STEP = 1 / 60;
 function frame(now) {
   const el = Math.min(0.25, (now - last) / 1000); last = now;
-  acc += el;
+  // стоп-кадр на сильном таране и замедление на финальном вылете
+  let scale = 1;
+  if (R.hitStopReq > 0) { R.hitStopReq -= el; scale = 0.04; }
+  else if (slowMo > 0) { slowMo -= el; scale = 0.3; }
+  const sel = el * scale;
+  acc += sel;
   while (acc >= STEP) { game.step(STEP); acc -= STEP; }
-  const dt = Math.min(0.1, el);
-  R.update(dt, game);
-  hudT += dt; if (hudT > 0.1) { hudT = 0; updHud(); }
+  R.update(Math.min(0.1, sel), game, Math.min(0.1, el));
+  hudT += el; if (hudT > 0.1) { hudT = 0; updHud(); }
   requestAnimationFrame(frame);
 }
 onPhase('lobby');

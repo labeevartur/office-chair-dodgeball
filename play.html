@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#07061a">
+<meta name="theme-color" content="#43b8ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Вышибалы — пульт</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪑</text></svg>">
@@ -32,7 +32,7 @@
 <!-- ИГРА -->
 <section id="play" class="scr">
   <header class="me">
-    <div class="ava" id="ava">🪑</div>
+    <div class="ava" id="ava"></div>
     <div class="who"><b id="meName">—</b><small id="meRole">подключаюсь…</small></div>
     <div class="conn" id="conn"><i></i></div>
   </header>
@@ -43,12 +43,12 @@
     <div class="stick-hint" id="stickHint">Наклоняй телефон</div>
   </div>
   <button class="recal" id="recal">⟳ Выровнять</button>
-  <button class="dash" id="dash"><span class="dash-in"><b>ТАРАН</b><small id="dashSub">РЫВОК!</small></span></button>
+  <div class="dashwrap" id="dashwrap"><button class="dash" id="dash"><span class="dash-in"><b>ТАРАН</b><small id="dashSub">РЫВОК!</small></span></button></div>
 </section>
 
 <!-- ОВЕРЛЕИ -->
-<div class="ovl out" id="ovOut"><div><div class="big">💀</div><h2>ТЫ ВЫЛЕТЕЛ!</h2><p id="outBy"></p><p class="place" id="outPlace"></p><p class="wait">Смотри на экран и жди следующий раунд</p></div></div>
-<div class="ovl win" id="ovWin"><div><div class="big">🏆</div><h2>ПОБЕДА!</h2><p>Ты последний на крыше!</p><p class="place" id="winKills"></p></div></div>
+<div class="ovl out" id="ovOut"><div><div class="big" id="outFace"></div><h2>ТЫ ВЫЛЕТЕЛ!</h2><p id="outBy"></p><p class="place" id="outPlace"></p><p class="wait">Смотри на экран и жди следующий раунд</p></div></div>
+<div class="ovl win" id="ovWin"><div><div class="big" id="winFace"></div><h2>ПОБЕДА!</h2><p>🏆 Сотрудник месяца! Ты последний на крыше!</p><p class="place" id="winKills"></p></div></div>
 <div class="ovl lost" id="ovLost"><div><div class="big spin">📡</div><h2 id="lostTitle">Нет связи</h2><p id="lostText">Переподключаюсь…</p></div></div>
 
 <script type="module" src="js/controller.js"></script>

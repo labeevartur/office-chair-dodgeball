@@ -4,11 +4,12 @@ export const ROOM_ALPHABET = 'ABCDEFGHJKLMNPRSTUVWXYZ23456789';
 export const DASH_COOLDOWN = 2000; // мс
 
 export const COLORS = [
-  '#ff2e88', '#00e5ff', '#ffd400', '#7cff4f', '#b26bff', '#ff7a1a',
-  '#00ffb3', '#ff4f4f', '#4f7cff', '#f0f0ff', '#ff9ef0', '#a8ff00',
-  '#00a2ff', '#ffb36b', '#c0ff9e', '#ff006a', '#6bfff2', '#e6b800',
-  '#9e8cff', '#ff5ec4'
+  '#ff3d7f', '#00b4ff', '#ffc400', '#2fd35a', '#a65bff', '#ff7a1a',
+  '#00ccb0', '#ff4b4b', '#4f6bff', '#ff5fd2', '#8bd400', '#00a3c4',
+  '#ff9f1c', '#c03cff', '#e6007e', '#1fc8ff', '#ffb000', '#6c5ce7',
+  '#22c27a', '#ff6b6b'
 ];
+export const SKINS = ['#ffd2b0', '#f1b78f', '#d99a6c', '#a86b45', '#ffe1cc', '#c98a5e'];
 
 // Офисные персонажи: emoji для телефона, аксессуар для 3D
 export const CHARACTERS = [
